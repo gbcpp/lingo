@@ -31,8 +31,6 @@ async function selectedText(clipboard, platform, systemPreferences) {
         } catch {
             throw new Error('无法读取选中文字。请在系统设置 → 隐私与安全性中允许 Lingo 的辅助功能，以及自动化 → System Events 权限。更新应用后请退出并重新打开 Lingo。');
         }
-    } else {
-        await delay(200);
     }
     const original = await readClipboardSnapshot(clipboard);
     let captured = '';
@@ -42,7 +40,9 @@ async function selectedText(clipboard, platform, systemPreferences) {
             const { stdout } = await execute('/usr/bin/osascript', ['-l', 'JavaScript', '-e', macScript, 'copy', String(targetPid)], { timeout: 5000 });
             if (stdout.trim() !== 'copied') return '';
         } else if (platform === 'win32') {
-            await execute('powershell.exe', powershellArgs("Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.SendKeys]::SendWait('^c')"), { timeout: 5000, windowsHide: true });
+            const script = require('node:fs').readFileSync(require('node:path').join(__dirname, 'selection-windows.ps1'), 'utf8');
+            const { stdout } = await execute('powershell.exe', powershellArgs(script), { timeout: 5000, windowsHide: true });
+            if (stdout.trim() !== 'copied') return '';
         } else throw new Error('划词翻译目前支持 macOS 和 Windows。');
         for (let i = 0; i < 20; i++) {
             await delay(60);

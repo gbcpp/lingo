@@ -7,7 +7,7 @@ const mark = '<g fill="none" stroke="currentColor" stroke-width="2.25" stroke-li
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#18191b"/><g transform="translate(4 4)" color="white">${mark}</g></svg>`;
 const traySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" color="black">${mark}</svg>`;
 (async () => {
-    const app = await electron.launch({ args: [root, '--smoke-test'], env: { ...process.env, ELECTRON_RUN_AS_NODE: '' } });
+    const app = await electron.launch({ args: [root, '--smoke-test'], env: Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== 'ELECTRON_RUN_AS_NODE')) });
     let userData;
     try {
         userData = await app.evaluate(({ app }) => app.getPath('userData'));

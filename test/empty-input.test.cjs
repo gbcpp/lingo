@@ -22,6 +22,7 @@ function loadMain(text, error) {
         window = { getBounds: () => ({ x: 0, y: 0, width: 500, height: 360 }),
             show: () => events.push('show'), focus() {}, isDestroyed: () => false,
             webContents: { send: (channel, action) => { if (channel === 'action') events.push(action.type); } } };
+        visibility = { show: () => window.show() };
         ready = true;
         captureSession = { active: false };
         module.exports = { ...shortcutActions, show: () => show(), startup: () => show(null) };

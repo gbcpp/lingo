@@ -9,7 +9,7 @@ const root = path.join(__dirname, '..');
     const application = await electron.launch({
         ...(process.env.LINGO_EXECUTABLE_PATH ? { executablePath: process.env.LINGO_EXECUTABLE_PATH } : {}),
         args: process.env.LINGO_EXECUTABLE_PATH ? ['--smoke-test'] : [root, '--smoke-test'],
-        env: { ...process.env, ELECTRON_RUN_AS_NODE: '' },
+        env: Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== 'ELECTRON_RUN_AS_NODE')),
     });
     let userData;
     try {

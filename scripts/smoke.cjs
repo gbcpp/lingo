@@ -9,7 +9,7 @@ const os = require('node:os');
     const application = await electron.launch({
         ...(process.env.LINGO_EXECUTABLE_PATH ? { executablePath: process.env.LINGO_EXECUTABLE_PATH } : {}),
         args: process.env.LINGO_EXECUTABLE_PATH ? ['--smoke-test'] : [root, '--smoke-test'],
-        env: { ...process.env, ELECTRON_RUN_AS_NODE: '' },
+        env: Object.fromEntries(Object.entries(process.env).filter(([key]) => key !== 'ELECTRON_RUN_AS_NODE')),
     });
     let userData;
     try {
@@ -99,10 +99,23 @@ const os = require('node:os');
             Math.ceil(document.querySelector('main').getBoundingClientRect().height + 40))), maximumHeight);
         await page.locator('#settingsTab').click();
         await page.waitForFunction(() => window.innerWidth === 620 && window.innerHeight >= 600);
+        // Configuration stays open while copying credentials from another app.
+        const settingsFocusWindow = await application.evaluateHandle(({ BrowserWindow }) => {
+            const other = new BrowserWindow({ width: 100, height: 100, show: true });
+            other.focus();
+            return other;
+        });
+        for (let i = 0; i < 30 && await originalWindow.evaluate(win => win.isFocused()); i++) await page.waitForTimeout(50);
+        assert.equal(await originalWindow.evaluate(win => win.isFocused()), false);
+        await page.waitForTimeout(250);
+        assert.equal(await originalWindow.evaluate(win => win.isVisible()), true);
+        await settingsFocusWindow.evaluate(win => win.destroy());
+        await originalWindow.evaluate(win => win.focus());
         await page.screenshot({ path: path.join(artifacts, 'settings-preview.png') });
         await page.locator('#back').click();
         if (process.env.LINGO_SKIP_NATIVE_FOCUS === '1') {
             await originalWindow.evaluate(win => win.emit('blur'));
+            await page.waitForTimeout(250);
             assert.equal(await originalWindow.evaluate(win => win.isVisible()), false);
             console.log('SKIP: native focus transition; blur handler verified with a synthetic event.');
         } else {
@@ -119,6 +132,11 @@ const os = require('node:os');
             assert.equal(await originalWindow.evaluate(win => win.isVisible()), false);
             await focusWindow.evaluate(win => win.destroy());
         }
+        await originalWindow.evaluate(win => win.minimize());
+        await application.evaluate(({ app }) => app.emit('second-instance'));
+        await page.waitForTimeout(250);
+        assert.equal(await originalWindow.evaluate(win => win.isMinimized()), false);
+        assert.equal(await originalWindow.evaluate(win => win.isVisible()), true);
         await originalWindow.evaluate(win => { win.show(); win.focus(); });
         await page.locator('#input').fill('Content remains when hidden');
         await page.locator('#hideWindow').click();

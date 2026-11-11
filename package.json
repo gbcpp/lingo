@@ -13,7 +13,7 @@
         "prepare:ocr": "node scripts/prepare-ocr.cjs",
         "postinstall": "npm run prepare:ocr",
         "pack": "electron-builder --dir",
-        "dist:mac": "electron-builder --mac zip dmg",
+        "dist:mac": "electron-builder --config scripts/mac-config.cjs --mac zip dmg",
         "dist:win": "electron-builder --win nsis",
         "smoke:capture": "node scripts/capture-smoke.cjs",
         "smoke:clipboard": "node scripts/clipboard-smoke.cjs"

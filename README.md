@@ -103,7 +103,11 @@ npm run smoke:history
 npm run dist:mac -- --arm64 --publish never
 ```
 
-macOS Intel 版本将 `--arm64` 改为 `--x64`。Windows 上执行：
+macOS Intel 版本将 `--arm64` 改为 `--x64`。
+
+Apple 芯片请下载文件名含 `mac-arm64` 的 DMG／ZIP，Intel 芯片使用 `mac-x64`。打开 DMG 后把 Lingo 拖入「应用程序」再启动，不要直接在磁盘映像中运行。
+
+Windows 上执行：
 
 ```sh
 npm ci
@@ -115,6 +119,12 @@ npm run dist:win -- --x64 --publish never
 产物位于 `release/`。已提供 `.github/workflows/build.yml`，支持手动触发或推送 `v*` 标签时，在 macOS 和 Windows runner 分别测试并构建。
 
 正式对外分发前需要自己的 Apple Developer ID 签名、公证配置；Windows 可配置代码签名证书。开发构建不等于经过签名、公证的正式发行版，操作系统可能提示来源未验证。请勿为运行软件关闭系统整体安全保护。
+
+`dist:mac` 在没有证书时会进行 ad-hoc 签名，并为 Electron 主程序和子进程设置 JIT、库加载权限，避免 Apple 芯片上的签名／运行时校验导致启动失败。这类测试包仍未经过 Apple 公证：仅当确认下载来源可信时，可在「系统设置 → 隐私与安全性」中批准本次打开；ad-hoc 签名不能替代正式分发所需的 Developer ID 和公证。
+
+正式发行构建需设置 `CSC_LINK`、`CSC_KEY_PASSWORD` 以及 `APPLE_ID`、`APPLE_APP_SPECIFIC_PASSWORD`、`APPLE_TEAM_ID`（GitHub Actions 使用同名 Secrets）；存在证书时自动启用 Developer ID 签名及公证，缺少公证凭据会使构建失败。本地钥匙串证书也可通过 `CSC_NAME` 指定。CI 会检查两个架构的应用签名，并启动与 runner 架构相同的打包应用运行冒烟测试。
+
+翻译界面在切换至其他应用后自动隐藏；偏好设置界面失去焦点时保持打开，便于对照 API 配置或复制密钥。
 
 ## 验证范围
 

@@ -8,11 +8,12 @@ const { HistoryStore } = require('./history.cjs');
 const { saveShortcuts, defaultShortcuts } = require('./shortcuts.cjs');
 const { ScreenCapture } = require('./screen-capture.cjs');
 const { selectedText, Speech, loginItemState, setLoginItem } = require('./native.cjs');
+const { createWindowVisibility } = require('./window-visibility.cjs');
 
 const smoke = process.argv.includes('--smoke-test');
 if (smoke) app.setPath('userData', path.join(require('node:os').tmpdir(), `lingo-smoke-${process.pid}`));
 const page = pathToFileURL(path.join(__dirname, 'index.html')).href;
-let window, tray, store, history, captureSession, ocrWorker, ocrPromise;
+let window, visibility, tray, store, history, captureSession, ocrWorker, ocrPromise;
 let currentRequest, quitting = false, selecting = false, ready = false;
 let ocrBusy = false;
 let pendingAction = null;
@@ -45,9 +46,7 @@ function send(channel, payload) {
 function show(action = { type: 'focus' }) {
     if (action?.type === 'text' && !action.text.trim()) return;
     fitWindow();
-    window.show();
-    if (process.platform === 'darwin') app.focus({ steal: true });
-    window.focus();
+    visibility.show();
     if (ready) send('window-shown');
     if (action) {
         if (ready) send('action', action);
@@ -249,7 +248,7 @@ else {
         });
         window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
         window.webContents.on('will-navigate', event => event.preventDefault());
-        window.on('blur', () => window.hide());
+        visibility = createWindowVisibility(window, app, { shouldHide: () => !layout.preferences });
         screen.on('display-metrics-changed', fitWindow);
         screen.on('display-removed', fitWindow);
         window.on('close', event => {
