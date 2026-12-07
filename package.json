@@ -51,6 +51,7 @@
         ],
         "mac": {
             "category": "public.app-category.productivity",
+            "minimumSystemVersion": "15.0",
             "extendInfo": {
                 "NSAppleEventsUsageDescription": "Lingo needs to copy selected text when you trigger selection translation.",
                 "NSScreenCaptureUsageDescription": "Lingo needs screen access for region OCR translation.",
